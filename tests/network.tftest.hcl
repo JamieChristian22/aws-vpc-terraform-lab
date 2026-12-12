@@ -1,11 +1,13 @@
 # Mocked plans only: no AWS account or deployment is required.
-mock_provider "aws" {}
+mock_provider "aws" {
+  override_during = plan
+}
 
 run "network_security_contract" {
   command = plan
 
   assert {
-    condition     = aws_subnet.public.map_public_ip_on_launch && !aws_subnet.private.map_public_ip_on_launch
+    condition     = aws_subnet.public.map_public_ip_on_launch && !coalesce(aws_subnet.private.map_public_ip_on_launch, false)
     error_message = "Only the public subnet may assign public IPv4 addresses automatically."
   }
 
