@@ -5,12 +5,16 @@ on:
     paths:
       - '**.tf'
       - '**.tf.json'
+      - '**.tftest.hcl'
+      - 'tests/test_private_routes.py'
       - '.terraform.lock.hcl'
       - '.github/workflows/terraform-validate.yml'
   pull_request:
     paths:
       - '**.tf'
       - '**.tf.json'
+      - '**.tftest.hcl'
+      - 'tests/test_private_routes.py'
       - '.terraform.lock.hcl'
       - '.github/workflows/terraform-validate.yml'
   workflow_dispatch:
@@ -48,4 +52,11 @@ jobs:
       - name: Validate configuration
         run: terraform validate -no-color
 
-# No AWS credentials, plan, apply, or cloud deployment.
+      - name: Install pinned HCL parser
+        run: python3 -m pip install python-hcl2==4.3.5
+      - name: Check declared private routes and mutation cases
+        run: python3 tests/test_private_routes.py
+      - name: Run mocked network regression tests
+        run: terraform test -no-color
+
+# Mocked plan tests only; no AWS credentials, real apply, or cloud deployment.
