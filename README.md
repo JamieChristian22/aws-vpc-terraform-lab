@@ -273,7 +273,7 @@ These commands do not create AWS infrastructure.
 
 ### Network regression tests
 
-With Terraform 1.7 or newer, run `terraform test -no-color` after initialization. The tests in `tests/network.tftest.hcl` use a mocked AWS provider and plan-only execution to check subnet public-IP behavior, default routes, and HTTPS/PostgreSQL port contracts. CI runs the same tests. These checks do not verify live AWS connectivity, actual routing, security group attachment, or deployment readiness.
+With Terraform 1.7 or newer, run `terraform test -no-color` after initialization. The tests in `tests/network.tftest.hcl` use a mocked AWS provider and plan-only execution to check subnet public-IP behavior, default routes, and HTTPS/PostgreSQL port contracts. For private default-route isolation, run `python3 -m pip install python-hcl2==4.3.5` and `python3 tests/test_private_routes.py`. This configuration-level check follows the private subnet association and checks inline and standalone routes; it rejects unresolved expressions and includes in-memory mutation cases. CI runs both test suites. These checks do not verify live AWS connectivity, actual routing, security group attachment, or deployment readiness.
 
 
 Do not execute `terraform apply` unless you intentionally decide to deploy the infrastructure after reviewing credentials, permissions, cost implications, and security controls.
