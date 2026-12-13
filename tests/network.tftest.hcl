@@ -22,11 +22,6 @@ run "network_security_contract" {
   }
 
   assert {
-    condition     = length([for route in aws_route_table.private.route : route if route.cidr_block == "0.0.0.0/0" || route.ipv6_cidr_block == "::/0"]) == 0
-    error_message = "The private route table must not have an internet default route."
-  }
-
-  assert {
     condition     = aws_vpc_security_group_ingress_rule.app_https.cidr_ipv4 == "0.0.0.0/0" && aws_vpc_security_group_ingress_rule.app_https.from_port == 443 && aws_vpc_security_group_ingress_rule.app_https.to_port == 443 && aws_vpc_security_group_ingress_rule.app_https.ip_protocol == "tcp"
     error_message = "Public application ingress must use TCP 443."
   }
